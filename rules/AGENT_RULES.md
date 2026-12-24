@@ -13,6 +13,7 @@ patterns from that library will not work.
    State, hooks, queries and derived data live in `*Content`, never in the wrapper.
    See Rule 1 — this is the single most important rule in this file.
 2. `BottomSheetPortalProvider` must wrap the app root, above the navigation container.
+   With Expo Router, that means wrapping the `<Stack>` in the root `app/_layout.tsx`.
 3. Scrollable content inside a sheet uses `BottomSheetFlatlist` or
    `BottomSheetScrollView`. Never a bare `FlatList`, `ScrollView` or `FlashList`.
 4. Do not add a `<Modal>`, `KeyboardAvoidingView`, `SafeAreaView` or
@@ -38,7 +39,7 @@ context reads, expensive `useMemo`, list construction — go in `XContent`.
 export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
   const { colors, mode } = useTheme();
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
       backgroundColor={colors.background[mode]}
@@ -46,7 +47,7 @@ export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
       snapPoints={[90]}
     >
       <ChooseFlashcardsContent {...props} />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -69,7 +70,7 @@ export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
   const rows = useMemo(() => buildRows(data), [data]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
     >
@@ -77,7 +78,7 @@ export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
       {rows.map((r) => (
         <Row key={r.id} {...r} />
       ))}
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 ```
@@ -167,14 +168,14 @@ export default function UploadMaterialModal() {
   }, [ref.current]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       ref={ref}
       disablePortal
       dragArea="full"
       snapPoints={[90]}
     >
       <UploadMaterialModalContent />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -319,6 +320,9 @@ Do not wrap sheet content in `KeyboardAvoidingView`.
 ## 8. Portal
 
 - `BottomSheetPortalProvider` goes above `NavigationContainer`, not inside it.
+- Expo Router owns the navigation container, so there is no `NavigationContainer` to
+  wrap. Put the provider in the root `app/_layout.tsx`, around the `<Stack>`. Do not
+  put it in a nested layout or a screen.
 - Sheets use the portal automatically. Do not add `useBottomSheetPortalComponent`
   around a sheet — it already does this internally.
 - `disablePortal` — render in place. Correct when the sheet is already at root
@@ -370,4 +374,5 @@ Before finishing any change involving this package:
 - [ ] Only one control mode — state or ref, not both
 - [ ] No `Modal`, `KeyboardAvoidingView` or hand-rolled backdrop wrapping the sheet
 - [ ] `closeModal({ isNavigating: true })` before navigating away
-- [ ] Portal provider above the navigation container
+- [ ] Portal provider above the navigation container (Expo Router: around the `<Stack>`
+      in the root `app/_layout.tsx`)

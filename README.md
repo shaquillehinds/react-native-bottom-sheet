@@ -73,6 +73,23 @@ export default function App() {
 }
 ```
 
+With Expo Router, the router owns the navigation container, so you can't wrap it
+yourself. Put the provider in the root `app/_layout.tsx`, around the `<Stack>`:
+
+```tsx
+// app/_layout.tsx
+import { BottomSheetPortalProvider } from '@shaquillehinds/react-native-bottom-sheet';
+import { Stack } from 'expo-router';
+
+export default function RootLayout() {
+  return (
+    <BottomSheetPortalProvider>
+      <Stack />
+    </BottomSheetPortalProvider>
+  );
+}
+```
+
 Sheets render into this portal by default, which is what puts them above
 navigation, tab bars and headers.
 
@@ -125,7 +142,7 @@ export default function ChooseFlashcards(props: ChooseFlashcardsProps) {
   const { colors, mode } = useTheme();
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
       backgroundColor={colors.background[mode]}
@@ -133,7 +150,7 @@ export default function ChooseFlashcards(props: ChooseFlashcardsProps) {
       snapPoints={[90]}
     >
       <ChooseFlashcardsContent {...props} />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -154,14 +171,14 @@ export default function ChooseFlashcards(props: ChooseFlashcardsProps) {
   const rows = useMemo(() => buildRows(data), [data]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
     >
       {rows.map((r) => (
         <Row key={r.id} {...r} />
       ))}
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 ```
@@ -284,14 +301,14 @@ export default function UploadMaterialModal() {
   }, [ref.current]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       ref={ref}
       disablePortal
       dragArea="full"
       snapPoints={[90]}
     >
       <UploadMaterialModalContent />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -738,7 +755,7 @@ export default function ChatAppsModal(props: {
   const { colors, mode } = useTheme();
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.showModal}
       setShowModal={(value: boolean) => {
         Keyboard.dismiss();
@@ -749,7 +766,7 @@ export default function ChatAppsModal(props: {
       snapPoints={[85]}
     >
       <ChatAppsModalContent {...props} mode={mode} colors={colors} />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -782,7 +799,7 @@ export default function UploadMaterialModal() {
   const { colors, mode } = useTheme();
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       ref={ref}
       disablePortal
       dragArea="full"
@@ -790,7 +807,7 @@ export default function UploadMaterialModal() {
       backgroundColor={colors.background[mode]}
     >
       <UploadMaterialModalContent />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 ```
@@ -845,7 +862,8 @@ Or skip the animation entirely with `skipAnimation: true`.
 in the list, and that `BottomSheetPortalProvider` is mounted at the app root.
 
 **Sheet renders behind navigation.** The provider is too low in the tree. It must
-wrap `NavigationContainer`, not sit inside it.
+wrap `NavigationContainer`, not sit inside it. With Expo Router, it must wrap the
+`<Stack>` in the root `app/_layout.tsx`, not in a nested layout or a screen.
 
 **Sheet opens collapsed or very short.** Using `showContentDelay: { type: 'mount' }`
 without `snapPoints` or a `minHeight` on `contentContainerStyle`. There is nothing
