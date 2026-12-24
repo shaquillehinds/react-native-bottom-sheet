@@ -57,35 +57,45 @@ module.exports = {
 
 ## Setup
 
-Wrap your app root — **above** the navigation container:
+Wrap your app root — **above** the navigation container — in the portal provider,
+inside a `GestureHandlerRootView`. Sheets are draggable, so without the gesture root
+opening one throws "GestureDetector must be used as a descendant of
+GestureHandlerRootView":
 
 ```tsx
 import { BottomSheetPortalProvider } from '@shaquillehinds/react-native-bottom-sheet';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function App() {
   return (
-    <BottomSheetPortalProvider>
-      <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
-    </BottomSheetPortalProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetPortalProvider>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </BottomSheetPortalProvider>
+    </GestureHandlerRootView>
   );
 }
 ```
 
 With Expo Router, the router owns the navigation container, so you can't wrap it
-yourself. Put the provider in the root `app/_layout.tsx`, around the `<Stack>`:
+yourself. Put both in the root `app/_layout.tsx`, around the `<Stack>`. Expo Router
+doesn't add the gesture root for you:
 
 ```tsx
 // app/_layout.tsx
 import { BottomSheetPortalProvider } from '@shaquillehinds/react-native-bottom-sheet';
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function RootLayout() {
   return (
-    <BottomSheetPortalProvider>
-      <Stack />
-    </BottomSheetPortalProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetPortalProvider>
+        <Stack />
+      </BottomSheetPortalProvider>
+    </GestureHandlerRootView>
   );
 }
 ```
@@ -864,6 +874,9 @@ in the list, and that `BottomSheetPortalProvider` is mounted at the app root.
 **Sheet renders behind navigation.** The provider is too low in the tree. It must
 wrap `NavigationContainer`, not sit inside it. With Expo Router, it must wrap the
 `<Stack>` in the root `app/_layout.tsx`, not in a nested layout or a screen.
+
+**"GestureDetector must be used as a descendant of GestureHandlerRootView".** The app
+root has no `GestureHandlerRootView`. Add it around the provider, as in [Setup](#setup).
 
 **Sheet opens collapsed or very short.** Using `showContentDelay: { type: 'mount' }`
 without `snapPoints` or a `minHeight` on `contentContainerStyle`. There is nothing

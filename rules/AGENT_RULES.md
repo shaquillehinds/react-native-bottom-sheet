@@ -14,6 +14,7 @@ patterns from that library will not work.
    See Rule 1 — this is the single most important rule in this file.
 2. `BottomSheetPortalProvider` must wrap the app root, above the navigation container.
    With Expo Router, that means wrapping the `<Stack>` in the root `app/_layout.tsx`.
+   Both go inside a `GestureHandlerRootView`; without one, opening a sheet throws.
 3. Scrollable content inside a sheet uses `BottomSheetFlatlist` or
    `BottomSheetScrollView`. Never a bare `FlatList`, `ScrollView` or `FlashList`.
 4. Do not add a `<Modal>`, `KeyboardAvoidingView`, `SafeAreaView` or
@@ -323,6 +324,8 @@ Do not wrap sheet content in `KeyboardAvoidingView`.
 - Expo Router owns the navigation container, so there is no `NavigationContainer` to
   wrap. Put the provider in the root `app/_layout.tsx`, around the `<Stack>`. Do not
   put it in a nested layout or a screen.
+- Order: `GestureHandlerRootView` → `BottomSheetPortalProvider` → `<Stack>` (or
+  `NavigationContainer`). Expo Router does not add the gesture root itself.
 - Sheets use the portal automatically. Do not add `useBottomSheetPortalComponent`
   around a sheet — it already does this internally.
 - `disablePortal` — render in place. Correct when the sheet is already at root
