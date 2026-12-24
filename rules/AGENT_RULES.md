@@ -133,6 +133,12 @@ cheap and you just want a fade — it still renders immediately.
 and taps pass through to whatever is behind it. Use it for filter panels, mini
 players, persistent drawers. Use `BottomSheetModal` for everything else.
 
+On Android, the back button closes the newest open `BottomSheetModal`. Do not add a
+`BackHandler` listener to do that. Add one only when the content must handle the press
+itself, such as a "discard changes?" prompt: put it in a `useEffect` inside `*Content` and
+return `true`. It is called before the sheet's own listener. `disableAndroidBackButton`
+keeps the sheet open. `BottomSheet` leaves back to the screen behind it.
+
 ---
 
 ## 3. Controlling the sheet
@@ -357,7 +363,11 @@ default `'bumper'`) · `keepMounted` · `hideBumper` · `avoidKeyboard` ·
 Style targets, since they are easy to confuse:
 
 - `style` → the sheet surface itself
-- `contentContainerStyle` → the container around your children
+- `contentContainerStyle` → the container around your children. Its default `paddingBottom`
+  is `relativeY(10)`, which keeps content above the part of the sheet that hangs below the
+  screen. Your own `paddingBottom` replaces it and hides the end of the content, so write
+  `paddingBottom: relativeY(10) + 20`, never `paddingBottom: 20`. `relativeY` comes from
+  `@shaquillehinds/react-native-essentials`
 - `backgroundColor` → sheet **and** bumper container; prefer this over setting
   `backgroundColor` in `style`, which leaves the bumper mismatched
 - `bumperStyle` → the grab handle; `bumperContainerStyle` → the area around it
@@ -387,6 +397,8 @@ Before finishing any change involving this package:
 - [ ] `snapPoints` is stable (module constant or `useMemo`), ordered low → high
 - [ ] Scrollables are `BottomSheetFlatlist` / `BottomSheetScrollView`
 - [ ] `keepMounted` only used together with `snapPoints`
+- [ ] Any `paddingBottom` in `contentContainerStyle` is added to `relativeY(10)`
+- [ ] No `BackHandler` listener that only closes the sheet
 - [ ] Custom `BumperComponent` has `collapsable={false}` on its outermost `View`
 - [ ] Ref typed `useRef<BottomModalRef>(null)`
 - [ ] Only one control mode — state or ref, not both
