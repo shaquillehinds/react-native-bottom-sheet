@@ -247,8 +247,8 @@ optional-chain it.
 
 - `snapPoints` are percentages of screen height: `[25, 50, 75]`, `['50%']`, `[85]`.
 - **Omitting `snapPoints` is a real mode, not an oversight.** The sheet measures
-  its content and opens to that height, capped at ~110% screen height. Use it for
-  short, content-sized sheets.
+  its content and opens to that height plus the grab handle, capped at ~110% screen
+  height. Use it for short, content-sized sheets.
 - With `snapPoints`, the sheet opens at index `0`, so order low → high the way you
   want it to appear. `snapToIndex` is indexed into the array as written.
 - `onSnapPointReach(index)` only fires when `snapPoints` is set.

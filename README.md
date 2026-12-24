@@ -407,11 +407,11 @@ snapPoints={['25', '50%', 90]}
 ### Content-height mode
 
 Omitting `snapPoints` is a supported mode, not an oversight. The sheet measures its
-content on layout and opens to exactly that height, capped at roughly 110% of
-screen height. Good for short, content-sized sheets — confirmation dialogs, small
+content on layout and opens to the height of the content plus the grab handle, capped
+at roughly 110% of screen height. Good for short, content-sized sheets — confirmation dialogs, small
 action lists.
 
-Dragging behaviour differs: with no snap points, a drag past half the content
+Dragging behaviour differs: with no snap points, a drag past half the sheet's
 height or a fast flick dismisses the sheet.
 
 Content-height mode is incompatible with `showContentDelay: { type: 'mount' }`,

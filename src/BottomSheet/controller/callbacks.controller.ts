@@ -155,14 +155,17 @@ export function callbackController(props: CallbackControllerProps) {
       if (!modalState.current) setModalState(ModalState.OPENING);
       if (snapPoints.value.length && modalState.current === ModalState.OPEN)
         return;
+      // y is the height of the bumper above the content, 0 when it's hidden
+      const { y, height } = e.nativeEvent.layout;
+      const sheetHeight = y + height;
       if (!snapPoints.value.length) {
-        if (e.nativeEvent.layout.height > props.utils.modalHeight)
+        if (sheetHeight > props.utils.modalHeight)
           fullyOpenYPosition.value = -props.utils.modalHeight;
-        else fullyOpenYPosition.value = -e.nativeEvent.layout.height;
+        else fullyOpenYPosition.value = -sheetHeight;
       }
       if (!disableLayoutAnimation.current)
         runOnUI(animateModalOpen)(
-          Math.abs(snapPoints.value[0]?.offset || e.nativeEvent.layout.height),
+          Math.abs(snapPoints.value[0]?.offset || sheetHeight),
           props.utils.modalHeight
         );
     },
