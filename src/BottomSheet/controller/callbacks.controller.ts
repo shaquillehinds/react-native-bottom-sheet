@@ -200,14 +200,10 @@ export function callbackController(props: CallbackControllerProps) {
   }, []);
 
   const onRequestClose = useCallback(() => {
-    disableLayoutAnimation.current = true;
+    if (modalState.current === ModalState.CLOSING) return;
+    closeModal();
     runOnUI(animateModalClose)();
-    if (props.setShowModal) {
-      props.setShowModal(false);
-    } else {
-      props.unMounter?.();
-    }
-  }, []);
+  }, [closeModal]);
 
   return {
     closeModal,

@@ -10,6 +10,7 @@ import {
   type BottomSheetRefObject,
 } from '../config/bottomSheet.types';
 import { bottomSheetController } from '../controller';
+import { useAndroidBackButton } from '../controller/hooks/useAndroidBackButton';
 
 export const BottomSheetModal = forwardRef(
   (
@@ -17,6 +18,16 @@ export const BottomSheetModal = forwardRef(
     ref: BottomSheetRefObject
   ) => {
     const controller = bottomSheetController(props);
+    // A native modal gets back presses through onRequestClose instead. Without a
+    // backdrop the screen behind is in use, so a disabled button is left to it.
+    useAndroidBackButton({
+      enabled:
+        !props.useNativeModal &&
+        !(props.disableAndroidBackButton && props.enableBackgroundContentPress),
+      onBackPress: () => {
+        if (!props.disableAndroidBackButton) controller.onRequestClose();
+      },
+    });
     return (
       <ModalWrapper
         useNativeModal={props.useNativeModal}

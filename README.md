@@ -257,14 +257,19 @@ exactly the cost the pattern removes.
 
 ### `BottomSheetModal`
 
-The default. Renders with an animated backdrop, closes on backdrop press, handles
-the Android back button.
+The default. Renders with an animated backdrop, closes on backdrop press and on the
+Android back button.
+
+Back closes the newest open sheet first. Content that needs the press itself, for
+example to ask before discarding changes, can add its own `BackHandler` listener in a
+`useEffect` and return `true`; it is called before the sheet's. To keep the sheet open,
+set `disableAndroidBackButton`.
 
 ### `BottomSheet`
 
 Inline sheet with no backdrop. Renders with background content press enabled, so
 taps pass through to what is behind it. Use for filter panels, mini players,
-persistent drawers.
+persistent drawers. The Android back button also goes to the screen behind.
 
 ### `BottomSheetFlatlist` / `BottomSheetScrollView`
 
@@ -533,6 +538,21 @@ position stays visible as a peek.
 Use `backgroundColor` rather than setting a background in `style` — the former
 also colours the bumper container, so the handle area matches.
 
+### Bottom padding
+
+The sheet extends 10% of the screen height below the bottom edge, and
+`contentContainerStyle` has a default `paddingBottom` of `relativeY(10)` that keeps your
+content above it. Setting your own `paddingBottom` replaces that default, and the end of
+the content ends up off screen. Add your spacing to it instead:
+
+```tsx
+import { relativeY } from '@shaquillehinds/react-native-essentials';
+
+<BottomSheetModal contentContainerStyle={{ paddingBottom: relativeY(10) + 20 }}>
+```
+
+`padding` and `paddingVertical` don't replace the default.
+
 ### Custom bumper
 
 The custom component becomes the drag area when `dragArea` is `"bumper"`. Set
@@ -648,7 +668,7 @@ You do not need either of these for a bottom sheet — the sheet portals itself.
 | `bottomOffset`                  | `number`                                                   | `0`        | Push the sheet up from the bottom                                                 |
 | `showContentDelay`              | `{ type?: 'mount' \| 'opacity'; timeInMilliSecs: number }` | –          | Defer content render past the open animation                                      |
 | `style`                         | `StyleProp<ViewStyle>`                                     | –          | Sheet surface                                                                     |
-| `contentContainerStyle`         | `StyleProp<ViewStyle>`                                     | –          | Content container                                                                 |
+| `contentContainerStyle`         | `StyleProp<ViewStyle>`                                     | –          | Content container. See [Bottom padding](#bottom-padding) before setting one       |
 | `bumperStyle`                   | `StyleProp<ViewStyle>`                                     | –          | Grab handle                                                                       |
 | `bumperContainerStyle`          | `StyleProp<ViewStyle>`                                     | –          | Handle container                                                                  |
 | `backgroundColor`               | `string`                                                   | –          | Sheet and bumper container background                                             |
@@ -663,14 +683,14 @@ You do not need either of these for a bottom sheet — the sheet portals itself.
 
 Extends `BottomSheetProps`.
 
-| Prop                           | Type              | Default | Description                                  |
-| ------------------------------ | ----------------- | ------- | -------------------------------------------- |
-| `BackdropComponent`            | `React.ReactNode` | –       | Custom backdrop                              |
-| `onBackDropPress`              | `() => void`      | –       | Backdrop press callback                      |
-| `disableCloseOnBackdropPress`  | `boolean`         | `false` | Keep open on backdrop press                  |
-| `useNativeModal`               | `boolean`         | `false` | Render inside RN's native `Modal`            |
-| `enableBackgroundContentPress` | `boolean`         | `false` | Drop the backdrop; taps reach content behind |
-| `disableAndroidBackButton`     | `boolean`         | `false` | Ignore the hardware back button              |
+| Prop                           | Type              | Default | Description                                                                                                            |
+| ------------------------------ | ----------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `BackdropComponent`            | `React.ReactNode` | –       | Custom backdrop                                                                                                        |
+| `onBackDropPress`              | `() => void`      | –       | Backdrop press callback                                                                                                |
+| `disableCloseOnBackdropPress`  | `boolean`         | `false` | Keep open on backdrop press. The Android back button still closes the sheet                                            |
+| `useNativeModal`               | `boolean`         | `false` | Render inside RN's native `Modal`                                                                                      |
+| `enableBackgroundContentPress` | `boolean`         | `false` | Drop the backdrop; taps reach content behind                                                                           |
+| `disableAndroidBackButton`     | `boolean`         | `false` | Keep open on back press. The press is ignored, or goes to the screen behind when `enableBackgroundContentPress` is set |
 
 ### `BottomSheetFlatlistProps<T>`
 
@@ -898,6 +918,9 @@ disabled while it is, unless `allowDragWhileKeyboardVisible` is set.
 **"GestureDetector has received a child that may get view-flattened".** The outermost
 `View` of your `BumperComponent` needs `collapsable={false}`. See
 [Custom bumper](#custom-bumper).
+
+**The end of the content is cut off at the bottom of the screen.** A `paddingBottom` in
+`contentContainerStyle` replaced the default. See [Bottom padding](#bottom-padding).
 
 **Content flickers or unmounts early.** Increase `unMountBufferTimeMS` on the
 provider.

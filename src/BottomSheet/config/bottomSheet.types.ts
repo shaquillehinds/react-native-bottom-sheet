@@ -139,8 +139,13 @@ export type BottomSheetModalProps = {
   BackdropComponent?: React.ReactNode;
   onBackDropPress?: () => void;
   disableCloseOnBackdropPress?: boolean;
+  /**
+   * Keeps the modal open when the Android back button is pressed. The press is ignored,
+   * unless enableBackgroundContentPress is set, in which case it goes to the screen behind.
+   */
+  disableAndroidBackButton?: boolean;
 } & BottomSheetProps &
-  ModalWrapperProps;
+  Omit<ModalWrapperProps, 'disableAndroidBackButton'>;
 
 export type BottomSheetContextProps = {
   scrollY: SharedValue<number>;
