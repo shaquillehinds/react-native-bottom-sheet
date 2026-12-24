@@ -535,12 +535,15 @@ also colours the bumper container, so the handle area matches.
 
 ### Custom bumper
 
-The custom component becomes the drag area when `dragArea` is `"bumper"`.
+The custom component becomes the drag area when `dragArea` is `"bumper"`. Set
+`collapsable={false}` on its outermost `View`: React Native can remove a plain layout
+`View` from the native tree, which would leave the drag gesture nothing to attach to,
+and Gesture Handler logs an error about it in development.
 
 ```tsx
 function Bumper() {
   return (
-    <View style={{ padding: 20, alignItems: 'center' }}>
+    <View collapsable={false} style={{ padding: 20, alignItems: 'center' }}>
       <View style={{ width: 100, height: 5, backgroundColor: '#888', borderRadius: 3 }} />
     </View>
   );
@@ -649,7 +652,7 @@ You do not need either of these for a bottom sheet — the sheet portals itself.
 | `bumperStyle`                   | `StyleProp<ViewStyle>`                                     | –          | Grab handle                                                                       |
 | `bumperContainerStyle`          | `StyleProp<ViewStyle>`                                     | –          | Handle container                                                                  |
 | `backgroundColor`               | `string`                                                   | –          | Sheet and bumper container background                                             |
-| `BumperComponent`               | `() => React.ReactNode`                                    | –          | Replace the default handle                                                        |
+| `BumperComponent`               | `() => React.ReactNode`                                    | –          | Replace the default handle. Its outermost `View` needs `collapsable={false}`      |
 | `onModalShow`                   | `() => void \| Promise<void>`                              | –          | Fires when the sheet finishes mounting                                            |
 | `onModalClose`                  | `() => void \| Promise<void>`                              | –          | Fires when the sheet finishes unmounting                                          |
 | `onSnapPointReach`              | `(index: number) => void \| Promise<void>`                 | –          | Fires on settling at a snap point                                                 |
@@ -891,6 +894,10 @@ without `snapPoints`.
 **Sheet cannot be dragged.** Either `dragArea="none"`, or `hideBumper` combined
 with the default `dragArea="bumper"`, or the keyboard is open — dragging is
 disabled while it is, unless `allowDragWhileKeyboardVisible` is set.
+
+**"GestureDetector has received a child that may get view-flattened".** The outermost
+`View` of your `BumperComponent` needs `collapsable={false}`. See
+[Custom bumper](#custom-bumper).
 
 **Content flickers or unmounts early.** Increase `unMountBufferTimeMS` on the
 provider.

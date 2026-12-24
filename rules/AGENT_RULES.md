@@ -362,6 +362,20 @@ Style targets, since they are easy to confuse:
   `backgroundColor` in `style`, which leaves the bumper mismatched
 - `bumperStyle` → the grab handle; `bumperContainerStyle` → the area around it
 
+A custom `BumperComponent` must have `collapsable={false}` on its outermost `View`. The
+drag gesture attaches to that view, and without the prop Gesture Handler logs
+"GestureDetector has received a child that may get view-flattened":
+
+```tsx
+function Bumper() {
+  return (
+    <View collapsable={false} style={{ padding: 20, alignItems: 'center' }}>
+      <View style={{ width: 100, height: 5, backgroundColor: '#888', borderRadius: 3 }} />
+    </View>
+  );
+}
+```
+
 ---
 
 ## 10. Review checklist
@@ -373,6 +387,7 @@ Before finishing any change involving this package:
 - [ ] `snapPoints` is stable (module constant or `useMemo`), ordered low → high
 - [ ] Scrollables are `BottomSheetFlatlist` / `BottomSheetScrollView`
 - [ ] `keepMounted` only used together with `snapPoints`
+- [ ] Custom `BumperComponent` has `collapsable={false}` on its outermost `View`
 - [ ] Ref typed `useRef<BottomModalRef>(null)`
 - [ ] Only one control mode — state or ref, not both
 - [ ] No `Modal`, `KeyboardAvoidingView` or hand-rolled backdrop wrapping the sheet
