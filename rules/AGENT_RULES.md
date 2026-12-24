@@ -13,6 +13,8 @@ patterns from that library will not work.
    State, hooks, queries and derived data live in `*Content`, never in the wrapper.
    See Rule 1 — this is the single most important rule in this file.
 2. `BottomSheetPortalProvider` must wrap the app root, above the navigation container.
+   With Expo Router, that means wrapping the `<Stack>` in the root `app/_layout.tsx`.
+   Both go inside a `GestureHandlerRootView`; without one, opening a sheet throws.
 3. Scrollable content inside a sheet uses `BottomSheetFlatlist` or
    `BottomSheetScrollView`. Never a bare `FlatList`, `ScrollView` or `FlashList`.
 4. Do not add a `<Modal>`, `KeyboardAvoidingView`, `SafeAreaView` or
@@ -38,7 +40,7 @@ context reads, expensive `useMemo`, list construction — go in `XContent`.
 export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
   const { colors, mode } = useTheme();
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
       backgroundColor={colors.background[mode]}
@@ -46,7 +48,7 @@ export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
       snapPoints={[90]}
     >
       <ChooseFlashcardsContent {...props} />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -69,7 +71,7 @@ export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
   const rows = useMemo(() => buildRows(data), [data]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
     >
@@ -77,7 +79,7 @@ export default function ChooseFlashcardsModal(props: ChooseFlashcardsProps) {
       {rows.map((r) => (
         <Row key={r.id} {...r} />
       ))}
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 ```
@@ -167,14 +169,14 @@ export default function UploadMaterialModal() {
   }, [ref.current]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       ref={ref}
       disablePortal
       dragArea="full"
       snapPoints={[90]}
     >
       <UploadMaterialModalContent />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -245,8 +247,8 @@ optional-chain it.
 
 - `snapPoints` are percentages of screen height: `[25, 50, 75]`, `['50%']`, `[85]`.
 - **Omitting `snapPoints` is a real mode, not an oversight.** The sheet measures
-  its content and opens to that height, capped at ~110% screen height. Use it for
-  short, content-sized sheets.
+  its content and opens to that height plus the grab handle, capped at ~110% screen
+  height. Use it for short, content-sized sheets.
 - With `snapPoints`, the sheet opens at index `0`, so order low → high the way you
   want it to appear. `snapToIndex` is indexed into the array as written.
 - `onSnapPointReach(index)` only fires when `snapPoints` is set.
@@ -319,6 +321,11 @@ Do not wrap sheet content in `KeyboardAvoidingView`.
 ## 8. Portal
 
 - `BottomSheetPortalProvider` goes above `NavigationContainer`, not inside it.
+- Expo Router owns the navigation container, so there is no `NavigationContainer` to
+  wrap. Put the provider in the root `app/_layout.tsx`, around the `<Stack>`. Do not
+  put it in a nested layout or a screen.
+- Order: `GestureHandlerRootView` → `BottomSheetPortalProvider` → `<Stack>` (or
+  `NavigationContainer`). Expo Router does not add the gesture root itself.
 - Sheets use the portal automatically. Do not add `useBottomSheetPortalComponent`
   around a sheet — it already does this internally.
 - `disablePortal` — render in place. Correct when the sheet is already at root
@@ -355,6 +362,20 @@ Style targets, since they are easy to confuse:
   `backgroundColor` in `style`, which leaves the bumper mismatched
 - `bumperStyle` → the grab handle; `bumperContainerStyle` → the area around it
 
+A custom `BumperComponent` must have `collapsable={false}` on its outermost `View`. The
+drag gesture attaches to that view, and without the prop Gesture Handler logs
+"GestureDetector has received a child that may get view-flattened":
+
+```tsx
+function Bumper() {
+  return (
+    <View collapsable={false} style={{ padding: 20, alignItems: 'center' }}>
+      <View style={{ width: 100, height: 5, backgroundColor: '#888', borderRadius: 3 }} />
+    </View>
+  );
+}
+```
+
 ---
 
 ## 10. Review checklist
@@ -366,8 +387,10 @@ Before finishing any change involving this package:
 - [ ] `snapPoints` is stable (module constant or `useMemo`), ordered low → high
 - [ ] Scrollables are `BottomSheetFlatlist` / `BottomSheetScrollView`
 - [ ] `keepMounted` only used together with `snapPoints`
+- [ ] Custom `BumperComponent` has `collapsable={false}` on its outermost `View`
 - [ ] Ref typed `useRef<BottomModalRef>(null)`
 - [ ] Only one control mode — state or ref, not both
 - [ ] No `Modal`, `KeyboardAvoidingView` or hand-rolled backdrop wrapping the sheet
 - [ ] `closeModal({ isNavigating: true })` before navigating away
-- [ ] Portal provider above the navigation container
+- [ ] Portal provider above the navigation container (Expo Router: around the `<Stack>`
+      in the root `app/_layout.tsx`)

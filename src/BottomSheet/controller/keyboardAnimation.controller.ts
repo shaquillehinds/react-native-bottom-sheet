@@ -4,13 +4,14 @@ import {
   closeKeyboardTimingConfig,
   openKeyboardTimingConfig,
 } from '../config/bottomSheet.constants';
-import { type KeyboardEvent, type TextInput } from 'react-native';
+import { Dimensions, type KeyboardEvent, type TextInput } from 'react-native';
 import {
   isAndroid,
   isIOS,
   useKeyboardListeners,
   wait,
 } from '@shaquillehinds/react-native-essentials';
+import { getKeyboardOverlap } from './getKeyboardOverlap';
 
 type UseKeyboardAnimationProps = {
   avoidKeyboard?: boolean;
@@ -90,7 +91,14 @@ export function keyboardAnimationController(props: UseKeyboardAnimationProps) {
     async (e: KeyboardEvent, shouldAdjust?: boolean) => {
       await wait(10);
       if (keyboardHeightRef.current) return;
-      setKeyboardHeight(e.endCoordinates.height);
+      setKeyboardHeight(
+        getKeyboardOverlap(
+          e.endCoordinates,
+          // Read here because the listener outlives a rotation
+          Dimensions.get('screen').height,
+          isAndroid
+        )
+      );
       if (!shouldAdjust) return;
       if (
         props.inputsForKeyboardToAvoid &&

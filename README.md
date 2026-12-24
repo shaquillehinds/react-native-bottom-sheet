@@ -57,18 +57,45 @@ module.exports = {
 
 ## Setup
 
-Wrap your app root — **above** the navigation container:
+Wrap your app root — **above** the navigation container — in the portal provider,
+inside a `GestureHandlerRootView`. Sheets are draggable, so without the gesture root
+opening one throws "GestureDetector must be used as a descendant of
+GestureHandlerRootView":
 
 ```tsx
 import { BottomSheetPortalProvider } from '@shaquillehinds/react-native-bottom-sheet';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function App() {
   return (
-    <BottomSheetPortalProvider>
-      <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
-    </BottomSheetPortalProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetPortalProvider>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </BottomSheetPortalProvider>
+    </GestureHandlerRootView>
+  );
+}
+```
+
+With Expo Router, the router owns the navigation container, so you can't wrap it
+yourself. Put both in the root `app/_layout.tsx`, around the `<Stack>`. Expo Router
+doesn't add the gesture root for you:
+
+```tsx
+// app/_layout.tsx
+import { BottomSheetPortalProvider } from '@shaquillehinds/react-native-bottom-sheet';
+import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetPortalProvider>
+        <Stack />
+      </BottomSheetPortalProvider>
+    </GestureHandlerRootView>
   );
 }
 ```
@@ -125,7 +152,7 @@ export default function ChooseFlashcards(props: ChooseFlashcardsProps) {
   const { colors, mode } = useTheme();
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
       backgroundColor={colors.background[mode]}
@@ -133,7 +160,7 @@ export default function ChooseFlashcards(props: ChooseFlashcardsProps) {
       snapPoints={[90]}
     >
       <ChooseFlashcardsContent {...props} />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -154,14 +181,14 @@ export default function ChooseFlashcards(props: ChooseFlashcardsProps) {
   const rows = useMemo(() => buildRows(data), [data]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.toggled}
       setShowModal={props.setToggled}
     >
       {rows.map((r) => (
         <Row key={r.id} {...r} />
       ))}
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 ```
@@ -284,14 +311,14 @@ export default function UploadMaterialModal() {
   }, [ref.current]);
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       ref={ref}
       disablePortal
       dragArea="full"
       snapPoints={[90]}
     >
       <UploadMaterialModalContent />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -380,11 +407,11 @@ snapPoints={['25', '50%', 90]}
 ### Content-height mode
 
 Omitting `snapPoints` is a supported mode, not an oversight. The sheet measures its
-content on layout and opens to exactly that height, capped at roughly 110% of
-screen height. Good for short, content-sized sheets — confirmation dialogs, small
+content on layout and opens to the height of the content plus the grab handle, capped
+at roughly 110% of screen height. Good for short, content-sized sheets — confirmation dialogs, small
 action lists.
 
-Dragging behaviour differs: with no snap points, a drag past half the content
+Dragging behaviour differs: with no snap points, a drag past half the sheet's
 height or a fast flick dismisses the sheet.
 
 Content-height mode is incompatible with `showContentDelay: { type: 'mount' }`,
@@ -508,12 +535,15 @@ also colours the bumper container, so the handle area matches.
 
 ### Custom bumper
 
-The custom component becomes the drag area when `dragArea` is `"bumper"`.
+The custom component becomes the drag area when `dragArea` is `"bumper"`. Set
+`collapsable={false}` on its outermost `View`: React Native can remove a plain layout
+`View` from the native tree, which would leave the drag gesture nothing to attach to,
+and Gesture Handler logs an error about it in development.
 
 ```tsx
 function Bumper() {
   return (
-    <View style={{ padding: 20, alignItems: 'center' }}>
+    <View collapsable={false} style={{ padding: 20, alignItems: 'center' }}>
       <View style={{ width: 100, height: 5, backgroundColor: '#888', borderRadius: 3 }} />
     </View>
   );
@@ -622,7 +652,7 @@ You do not need either of these for a bottom sheet — the sheet portals itself.
 | `bumperStyle`                   | `StyleProp<ViewStyle>`                                     | –          | Grab handle                                                                       |
 | `bumperContainerStyle`          | `StyleProp<ViewStyle>`                                     | –          | Handle container                                                                  |
 | `backgroundColor`               | `string`                                                   | –          | Sheet and bumper container background                                             |
-| `BumperComponent`               | `() => React.ReactNode`                                    | –          | Replace the default handle                                                        |
+| `BumperComponent`               | `() => React.ReactNode`                                    | –          | Replace the default handle. Its outermost `View` needs `collapsable={false}`      |
 | `onModalShow`                   | `() => void \| Promise<void>`                              | –          | Fires when the sheet finishes mounting                                            |
 | `onModalClose`                  | `() => void \| Promise<void>`                              | –          | Fires when the sheet finishes unmounting                                          |
 | `onSnapPointReach`              | `(index: number) => void \| Promise<void>`                 | –          | Fires on settling at a snap point                                                 |
@@ -738,7 +768,7 @@ export default function ChatAppsModal(props: {
   const { colors, mode } = useTheme();
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       showModal={props.showModal}
       setShowModal={(value: boolean) => {
         Keyboard.dismiss();
@@ -749,7 +779,7 @@ export default function ChatAppsModal(props: {
       snapPoints={[85]}
     >
       <ChatAppsModalContent {...props} mode={mode} colors={colors} />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 
@@ -782,7 +812,7 @@ export default function UploadMaterialModal() {
   const { colors, mode } = useTheme();
 
   return (
-    <SmoothBottomModal
+    <BottomSheetModal
       ref={ref}
       disablePortal
       dragArea="full"
@@ -790,7 +820,7 @@ export default function UploadMaterialModal() {
       backgroundColor={colors.background[mode]}
     >
       <UploadMaterialModalContent />
-    </SmoothBottomModal>
+    </BottomSheetModal>
   );
 }
 ```
@@ -845,7 +875,11 @@ Or skip the animation entirely with `skipAnimation: true`.
 in the list, and that `BottomSheetPortalProvider` is mounted at the app root.
 
 **Sheet renders behind navigation.** The provider is too low in the tree. It must
-wrap `NavigationContainer`, not sit inside it.
+wrap `NavigationContainer`, not sit inside it. With Expo Router, it must wrap the
+`<Stack>` in the root `app/_layout.tsx`, not in a nested layout or a screen.
+
+**"GestureDetector must be used as a descendant of GestureHandlerRootView".** The app
+root has no `GestureHandlerRootView`. Add it around the provider, as in [Setup](#setup).
 
 **Sheet opens collapsed or very short.** Using `showContentDelay: { type: 'mount' }`
 without `snapPoints` or a `minHeight` on `contentContainerStyle`. There is nothing
@@ -860,6 +894,10 @@ without `snapPoints`.
 **Sheet cannot be dragged.** Either `dragArea="none"`, or `hideBumper` combined
 with the default `dragArea="bumper"`, or the keyboard is open — dragging is
 disabled while it is, unless `allowDragWhileKeyboardVisible` is set.
+
+**"GestureDetector has received a child that may get view-flattened".** The outermost
+`View` of your `BumperComponent` needs `collapsable={false}`. See
+[Custom bumper](#custom-bumper).
 
 **Content flickers or unmounts early.** Increase `unMountBufferTimeMS` on the
 provider.
